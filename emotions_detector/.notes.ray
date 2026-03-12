@@ -1,0 +1,126 @@
+1️⃣ TensorBoard is a visualization toolkit for TensorFlow.
+Its purpose is to monitor, inspect, and debug machine learning models during training.
+
+Think of it like a control panel for your neural network, giving real-time feedback on how the model is learning.
+
+Key Metrics TensorBoard Monitors
+
+Loss
+
+Neural networks are trained by minimizing a loss function.
+
+Loss measures how wrong the model’s predictions are compared to the true labels.
+
+Example in our project:
+
+Emotion classifier predicts 7 emotions.
+
+True label: “Happy”
+
+Model prediction: [0.1, 0.05, 0.7, 0.05, 0.05, 0.03, 0.02]
+→ 70% probability on “Angry”
+
+Loss quantifies this discrepancy numerically.
+
+Typical loss function for multi-class classification: categorical cross-entropy.
+
+It gives high loss when prediction probability of the true label is low.
+
+Goal: reduce loss during training → better predictions.
+
+Accuracy
+
+Measures fraction of correct predictions.
+
+For emotion classification, accuracy = (# correct emotions predicted) / (total samples).
+
+High accuracy means the CNN is learning meaningful features.
+
+Other metrics (optional)
+
+Precision, Recall, F1-score
+
+Learning rate changes
+
+We can also visualize weights and activations, which is useful for CNN debugging.
+
+Why TensorBoard Matters for This Project
+
+Project instructions specifically require:
+
+Avoid overfitting.
+
+Use callbacks and early stopping.
+
+Save tensorboard.png screenshot during training.
+
+TensorBoard allows you to:
+
+See when training loss keeps decreasing but validation loss increases → overfitting
+
+Track learning curves → learning_curves.png
+
+Monitor the effect of different CNN architectures before finalizing
+
+In short: TensorBoard gives us a real-time X-ray of your CNN learning process.
+
+------------------------------------------------------------------------------------------------
+
+2️⃣ Virtual Environment vs Conda Environment
+
+I asked:
+
+If I have conda installed, and I did the pip freeze command, does it do the same thing as virtual environment?
+
+Here’s the difference:
+
+| Aspect         | Python venv                             | Conda environment                                     |
+| -------------- | --------------------------------------- | ----------------------------------------------------- |
+| Isolation      | Isolates Python packages                | Isolates Python + packages + some system dependencies |
+| Python version | Uses system Python or specified version | Can install any Python version independently          |
+| Dependencies   | pip installs                            | pip or conda installs                                 |
+| Freezing       | `pip freeze > requirements.txt`         | `conda env export > environment.yml`                  |
+| Portability    | Can recreate with pip                   | Can recreate with conda (includes Python version)     |
+
+
+✅ Key point: pip freeze inside conda does capture installed packages, but it does not capture Python version or system-level dependencies unless you export with conda env export.
+
+So pip freeze inside a conda environment is similar to a venv for packages, but conda gives a bit more control over the full environment.
+
+3️⃣ Why Some Dependencies Show @ file://... When Freezing
+
+When you see something like:
+
+my-package @ file:///some/path
+
+This means:
+
+The package was installed from a local file or local wheel instead of PyPI.
+
+pip freeze records where it came from to ensure exact reproducibility.
+
+Usually, you don’t need to worry about it unless you’re sharing the requirements with someone else.
+
+For standard packages installed from PyPI, pip freeze will just show: numpy==1.25.0.
+
+If you installed manually (e.g., local wheel, cloned repo), it shows the file path.
+
+In practice for our project:
+All major packages (TensorFlow, Keras, OpenCV, etc.) will just show normal versions. Only custom/local packages will have @ file://.
+
+Change the format of local files with the following command:
+pip list --format=freeze > requirements.txt
+
+
+-------------------------------------------------------------------------------------------------
+Cross Entropy
+
+Used to conver the single column into a vector that will work on the basis of probability.
+The function penalizes the prediction if the prediction is low, calculated as,
+Loss=−∑yi​log(yi​^​) where yi​^ is the predicted value and yi​ is the actual value.
+We do not use mean squared error cause, error behaves differently.
+
+-------------------------------------------------------------------------------------------------
+Convolutional Neural Network
+
+It works by extracting visual features step by step.

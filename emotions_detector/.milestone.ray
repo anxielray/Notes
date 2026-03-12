@@ -1,0 +1,171 @@
+THIS FILE CONTAINS THE STEPS I TOOK TO SEE THE COMPLETION OF THIS PROJECT
+
+
+Configuring the working space with a .gitignore file.
+
+Step 0
+Deciding the architecture.
+
+- The project will easily become messy, therefore a proper architecture needs to be decided now.
+- For this project, the architecture was already provided and I will follow that one.
+- This step will ensure reproducibility, give a clean organization, and compatibility with evaluation.
+
+Step 1
+Setting up the Python Environment.
+
+- I want to ensure that the project is reproducible, and so I will download the dependencies
+and lock them within the requirements.txt dependency file. If we skip this part, later, their might be 
+dependency version problems.
+- I setup requirements.txt file with the dependencies and environment.yml with the environment dependencies.
+
+Step 2
+Dataset acquisition and Inspection.
+
+- This is where I prepare the dataset to train my CNN(Convoluted Neural Network)
+- Before training I have to understand the data format, load it and even process is correctly.
+- For this a .zip file was provided, and this is the link to it. On the extracted folder,
+the train.csv(same as data/train.csv) is used to train my CNN -> (https://assets.01-edu.org/ai-branch/project3/emotions-detector.zip)
+- The dataset comes from the FER2013 Facial Expression Dataset, used in the Kaggle facial expression challenge.
+- I have used a notebook to inspect the structure of the data in the data/train.csv file and I can see
+2 columns(emotion: 0-6, numbering each of the emotions am supposed to detect at the end of the project,
+and image: pixel - numbers of a 48x48 image)
+- The mapping comes from the original dataset [documentation]() of FER2013 Facial Expression Dataset.
+| Label | Emotion  |
+| ----- | -------- |
+| 0     | Angry    |
+| 1     | Disgust  |
+| 2     | Fear     |
+| 3     | Happy    |
+| 4     | Sad      |
+| 5     | Surprise |
+| 6     | Neutral  |
+
+- Since logically, the problem is a multi-class classification(a value - pixel(image/face) could have more than one label. i.e "tears of joy").
+Thus, I converted the emotions column into one-hot encoding format since the categorical_crossentropy loss(difference from the actual distribution - true distribution) expects
+one-hot encoding vectorsfor multi-class calssification. Categorical cross entropy compares probability distributions.
+- It works by forming a binary vector with the index x labled as 1 where x is the column value. i.e suppose
+a row in the data has the value 3 in its emotions column, then the one-hot encoding version becomes, [0,0,0,1,0,0,0]
+| Emotion  | Vector          |
+| -------- | --------------- |
+| Angry    | [1,0,0,0,0,0,0] |
+| Disgust  | [0,1,0,0,0,0,0] |
+| Fear     | [0,0,1,0,0,0,0] |
+| Happy    | [0,0,0,1,0,0,0] |
+| Sad      | [0,0,0,0,1,0,0] |
+| Surprise | [0,0,0,0,0,1,0] |
+| Neutral  | [0,0,0,0,0,0,1] |
+
+- I preprocessed the pixel string into a NumPy Array - that way my CNN will learn faster.
+- I did this by reshaping the string into a (48,48,1) NumPy array, where the last dimension of 1 stands for greyScale.
+- I normalized the values by dividing by 255 to get [0,1] range.
+
+- After that, I split the data into train and testing data.
+- Doing this helps to avoid the model from overfitting, as later the results would not be so relaxing when you
+find out that you ace tests but then flank in the main exam.
+
+- This work is done in the script/preprocess.py and also avaliable in the notebook if necessary.
+
+Step 3
+a)Training the Emotion Classifier
+
+- This is where I build the CNN
+- The following is the pipeline inside a CNN
+
+            Input Image (48×48×1)
+                  ↓
+            Convolution Layer
+                  ↓
+            Activation (ReLU)
+                  ↓
+            Pooling
+                  ↓
+            Convolution Layer
+                  ↓
+            Pooling
+                  ↓
+            Flatten
+                  ↓
+            Dense Layers
+                  ↓
+            Softmax Output (7 emotions)
+
+- Each step extracts  higher-level patterns.
+| Layer | What it learns        |
+| ----- | --------------------- |
+| Conv1 | edges                 |
+| Conv2 | facial shapes         |
+| Conv3 | eyes / mouth features |
+| Dense | emotion patterns      |
+
+- Conv layers
+Extract facial features.
+
+- MaxPooling
+Reduces spatial size.
+Example: 48×48 → 24×24 → 12×12
+Less computation, stronger features.
+
+- BatchNormalization
+Stabilizes training.
+
+- Dropout
+Prevents overfitting.
+
+- Softmax
+Outputs probability distribution across emotions.
+Example output:
+[0.01,0.02,0.05,0.70,0.10,0.05,0.07]
+
+- I compiled the model then.
+- Reasons for the parameters in the compilation of the model:
+| Parameter                 | Reason                     |
+| ------------------------- | -------------------------- |
+| Adam                      | adaptive optimizer         |
+| Categorical cross-entropy | multi-class classification |
+| Accuracy                  | evaluation metric          |
+
+- I then set up the tensorboard.
+- The tensorboard logs training metrics
+- I added early stopping to abort training automatically when the validation stops improving,
+which will help to reduce overfitting.
+- The model runs with callbacks, and one of them is the early stopping, which will listen to the model training, if it does not improve
+after $patience(passed throught the training parameters) it will revert back to the best epoch(stopping epoch-5) values(value loss and value accuracy)
+- [Am Just Saying]! - The first time I ran this, I got an accuracy of ~ 56% with my best epoch at 10(meaning my training stopped at epoch 15)
+- Running the script to train does all that and generates logs for the tensorboard. similarly a learning curve is generated results/model/learning_curves.png
+The results/model/tensorboard.png was taken manually(screenshot) from opening the tensorboard in the localhost
+using the commands, tensorboard --logdir results/model/logs while at the root of the project, and it opens at localhost:6006 port
+- The architecture was also generated by tensorboard in the file final_emotion_model_arch.txt
+- The model itself was saved in the .keras file - which am assuming you do not have, as this should be generated from train.py
+- Most of this work is done in the scripts/train.py
+
+b) Prediction
+
+- In this substep, I predicted the emotions in the data/test_with_emotions.py and since I had a floppy start with
+the CNN model training(~56%) the results for the prediction was linearly floppy - I got an accuracy of (~53%) on the first attempt.
+- The icml_face_data.csv file is not used in the project, because that is the original dataset that was provided at the competition.
+It has the usage column and should be split into Training, Private test, and Public Test.
+- This implies that for the prediction, with accuracy  computation as the project objective is, we do not need the data/test.csv(it does not
+contain the emotions, meaning there is nothing to compare and compute the accuracy.) I instead used the data/test_with_emotions.csv
+- data/test.csv can however be used, if no accuracy computation is required.
+- fer2013.tar.gz is the original dataset of the competition and also, is not needed in this project.
+- Most of this work is done in the scripts/predict.py
+
+c) Improving the CNN model
+
+- I am going to add a batch normalization to try and fix/improve the model, since the project requirement is a minimum accuracy of 62%
+and I am still way behind at 53.3%, this step is very much necessary.
+- Batch normalization stabilizes training in Convolutional Neural Networks by normalizing layer outputs during training.
+
+Step 4
+Classifying emotions from a video stream.
+
+- With the CNN I trained in the previous step, I now want to incorporate it in a video stream and
+try and predict the emotions of the face evey second.
+- First things first. I could not detect emotions, if I couldn't detect them, so I had to start by detecting faces.
+- The CNN was trained on 48x48 greyscale images of faces, but now I want to make it analyze a larger frame which might have more than 1 or none at all.
+- I detected the face, croped it to 48x48 greyscale image then fed it to the CNN for prediction.
+- This is where the use of OpenCV(pre-trained Haar cascades or DNN-based face detectors) comes in.
+- I started by doing a recorded video then I will move into a livestream version of the same; [Am just Saying]!(the difference is just a single line of code).
+- Most of this work is done in the scripts/predict_live_stream.py
+
+Step 5
