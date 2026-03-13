@@ -1,0 +1,109 @@
+Step 1
+Understanding the project Objectives
+
+- The goal of this project is to analyze the S&P500 data and implement multiple strategies
+to evaluate their performance.
+- In other words I am creating a mini quantitative research framework.
+- This means I will:
+ - Load the SP500 data.
+ - Implement trading strategies.
+ - Simulate trading(backtesting)
+ - Compare performance.
+- Next is deciding on the project structure.
+
+Step 2
+Setting up the Project.
+
+- In this step, ths is were I create a virtual environment. But since I have conda installed
+I will leave the nitigrities to the script and documentation t explain.
+- I will now add some basic dependencies in the requirements(the types that are very basic.)
+- [Am Just Saying]! - I might have more dependencies(some might not even be useful,
+at this point because I have a conda environment, rich in dependencies)
+
+Step 3
+a) Overview of the S&P500data
+
+- Now the typical dataset looks like this,
+| Date | Open | High | Low | Close | Volume |
+| ---- | ---- | ---- | --- | ----- | ------ |
+
+- The above are the columns in the dataset. And below is a single row.
+| Date       | Open | High | Low  | Close | Volume |
+| ---------- | ---- | ---- | ---- | ----- | ------ |
+| 2020-01-01 | 3200 | 3215 | 3190 | 3210  | 3M     |
+
+- The columns have supposed meanings;
+ - Open-the price when the market opened
+ - High-Highest price during the day
+ - Low-lowest price during the day
+ - Close-final price when market closed.
+ (This is the most important column cause most strategies rely on closing price)
+ - Volume-Number of shares traded. -> could indicate market activity.
+- Financial Data is different from ML data because;
+ - It is sequential(linear in time - this cannot be shuffled)
+ - It has trends( the market exhibits momentum, volatility clustering, Regime shifts)
+- So I will technically load the data, compute the indicators, implement the strategies, and backtest them.
+- I am going to create 2 folders within data/; raw and processed. I do this to seperate the original data from the processed versions(and also fro later analysis).
+
+b) Understanding and Analyzing the data
+
+- The project comes with a .zip file tha contains the historical and the all 5years file.
+- The historical data is what I will use as a benckmark to assess my strategies upon completion.
+- The later contains the individual stocks.
+- The earliest date appears to be 2013 and the latest to be 2018
+- Seems like we have 2 indices, a date and a  ticker(labeled "Name" in the dataset)
+- The data has like 619040 rows, that's huge!
+- I have loaded the data, I have seen what it contains, now! Its time to play.
+
+Step 4
+Computing Returns
+
+- Again just to mention, returns are the results of your trading(profits or losses)
+- It measures profit relative to price. There is a simple formula to calculate that.
+- Now we want to prepare some features that our model should use in order to see out
+the rest of the trading stratregies. That means  we need something consistent, since the
+ML model also need some stationary signals.
+If we we use price, we would not get constant results from the model. Tak it like the
+standard units in Physics, if we use a meter for other countries and a mile for others,
+we are sure to get stagnated with conflicts in the outputs later on. Additionally, the prices
+of items(stocks) over decades rise/plumit, that would not be very efficient for engineers then looking
+back to this data and saying the same thing(staying consistent).
+The prices of stocks vary with the countries economies. But there is something else that
+could be stationary, that is, the returns. The difference in prices, can sure be constant, 
+and is independent of the location in the universe. This is why I used returns instead of
+prices.
+- Since we known that ML models work best and faster using normalized(x|x[0-1]) this is also
+another reason why it is reasonable to use returns(which range around 0)
+
+Step 5
+Building the Prediction
+
+- This might be the heart of the project
+- There is an instruction that the projct gives:
+ - The signal on day d predicts the return between d+1 and d+2.
+  - What this means is that;
+   Day D       → model prediction
+   Day D+1     → trade executed
+   Day D+2     → profit measured
+
+   meaning;
+    Prediction(D) → Return(D+1 → D+2)
+    and this avoids data leakage.
+    this is very much importand cause if I do this: Prediction(D) → Return(D → D+1) I am using future data which is data leakage.
+ - So conceptually, the data should look something like this after preparation;
+  | Date | Ticker | Features   | Target          |
+  | ---- | ------ | ---------- | --------------- |
+  | D    | AAPL   | indicators | return(D+1,D+2) |
+  | D    | MSFT   | indicators | return(D+1,D+2) |
+
+- The implication taken into training here should be different from the normal ML model training.
+- this is because I am usign a tie series data; there will be no shuffling.
+
+Step 6
+Feature Engineering
+
+- The project requires:
+ - target = sign(return(D+1, D+2))
+ - meaning: predict whether price increases tomorrow. This is where I prevent data leakage.
+- I will train the model to learn whether the price goes up or down tomorrow.
+ - But instead of predicting the price, we will predict sign of a future return.

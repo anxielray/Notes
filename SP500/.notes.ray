@@ -1,0 +1,202 @@
+SP500 or S&P500
+
+- S&P stands for Standard and Poor, and it is one of the most important indices in the world.
+- It is a company that creates financial indices and ratings.
+- Their job includes:
+ - measuring market performance
+ - creating indices
+ - providing financial analytics
+- The 500 refers to:
+ - The 500 largest publicly traded companies in the United States.
+ - These companies are selected based on:
+  - market capitalization (company size)
+  - liquidity
+  - financial stability
+  - industry representation
+- Some well-known companies in the index include:
+ - Apple
+ - Microsoft
+ - Amazon
+ - Tesla
+- These companies collectively represent a large portion of the U.S. economy.
+- Why is the S&P 500 Is Used in Research?
+- The S&P 500 is often used because:
+ 1️⃣ It represents the overall market performance
+ 2️⃣ It has decades of historical data
+ 3️⃣ It is widely used as a benchmark
+- For example:
+ - If a hedge fund makes 8% return, but the S&P 500 made 10%, the fund actually underperformed the market.
+
+Time Series Data Analysis
+
+- This is where the data analyzed changes with time and is hugely dependent on it.
+ - Example:
+ | date      |   price |
+ | ----------|-------- |
+ | 2020-01-01|  3200   |
+ | 2020-01-02|  3215   |
+ | 2020-01-03|  3198   |
+ - Unlike the normal ML dataset, in a time series, order matters.
+
+Strategy Design
+
+- A strategy is simply a rule.
+ - Example:
+ IF price_today > moving_average
+    THEN BUY
+    ELSE SELL
+
+Environment for Conda
+
+- To reproduce a conda environment as an engineer, run these commands,
+ - conda env create -f environment.yml
+ - conda activate sp500
+
+Momentum
+
+- Momentum in finance means: Assets that have been rising recently tend to keep rising for some time.
+- Many strategies use indicators like:
+ - moving averages
+ - rate of change
+ - RSI
+- Why Momentum Happens
+- Possible reasons:
+ - 1️⃣ Investor psychology
+ - 2️⃣ Institutional trading patterns
+ - 3️⃣ Slow market reactions to news
+
+Volatility Clustering
+
+- Volatility means how violent prices seem to be changing; 100 -> 120 -> 90 -> 130
+- Volatility clustering is when preiods of high volatility are followed by periods of more high volatility.
+
+Regime Shifts
+
+- A regime shift means the market behavior changes fundaamentally.
+- Examples;
+ - Regime 1 - Bull Market
+  - Prices trend upward.
+ - Regime 1 - Bear Market
+  - Prices trend downward.
+ - Regime 3 - Sideways Market
+  - Prices fluctuate without trend.
+- This is importance because a strategy that works in one regime may fail in another.
+ - Example:
+  - Momentum works well in trending markets
+  - Mean reversion works better in sideways markets
+
+What Is a Market Index?
+
+- A market index is a statistical measure that tracks the performance of a group of assets.
+- For example, the S&P 500 tracks the performance of 500 large U.S. companies.
+- Think of it like a thermometer for the stock market.
+- Instead of looking at thousands of stocks individually, the index gives a single number summarizing the market.
+- The index aggregates these into one representative value.
+- So when news says:
+ - “The S&P 500 rose 2% today”
+ - It means the average performance of those 500 companies increased.
+
+Liquidity
+
+- This is how easily you can sell or buy something without affecting its price.
+
+What Is a Hedge Fund?
+
+- A hedge fund is a professional investment organization that manages money for wealthy investors
+- Example firms:
+ - Bridgewater Associates
+ - Renaissance Technologies
+- Their goal is usually to generate returns higher than the market
+- They use strategies like:
+ - algorithmic trading
+ - arbitrage
+ - machine learning
+ - derivatives
+- Many quant hedge funds employ AI engineers and mathematicians.
+
+Returns
+
+- These are basically  the difference between your sell and buy prices.
+
+Mean Reversion
+
+- This means that prices tend to return to their historical average.
+
+Moving Average
+
+- This means that instead of depending on one value, the strategy sticks to a range of values.
+- Example strategy:
+ - short MA crosses above long MA → buy
+ - short MA crosses below long MA → sell
+
+What Is RSI?
+
+RSI stands for Relative Strength Index.
+
+- It measures how strongly prices are rising or falling.
+- Interpretation:
+ | RSI | Meaning    |
+ | --- | ---------- |
+ | >70 | Overbought |
+ | <30 | Oversold   |
+ 
+- Example:
+ - If RSI is 80, traders believe price may fall soon.
+ - If RSI is 20, price may rise soon.
+
+Buying and Sellinfg Stocks
+
+- When you buy a stock, you are buying ownership in a company.
+- A stock represents equity.
+- If a company' s value is $1,000,000 and the company creates 100,000 shares. Each share represents  1/100,000
+
+What is Volume?
+
+- In stock market data, volume means:
+- The number of shares traded during a specific period (usually one day).
+- Example:
+ | Date   | Stock | Close | Volume     |
+ | ------ | ----- | ----- | ---------- |
+ | Jan 10 | AAPL  | $180  | 32,000,000 |
+
+- This means 32 million shares of Apple were bought or sold that day.
+- Volumes measure market activity.
+- High volumes mean:
+ - Strong interest.
+ - Strong price movement.
+ - High liquidity.
+- Low volumes mean:
+ - fewer traders.
+ - weaker signals.
+- Quants use volumes in strategies because;
+ - price move + high volume → strong signal
+ - price move + low volume → weak signal
+
+Survivor Bias
+
+- Survivorship bias happens when failed entities disappear from the dataset.
+- Example:
+ - Imagine 500 companies in the S&P 500.
+ - Over 10 years:
+  • 50 companies go bankrupt
+  • 30 companies leave the index
+  • 80 new companies enter
+- If your dataset only includes the companies that still exist today, then:
+ - you removed all the companies that failed (this statement is relevant to the code.)
+  - The resultls will look artificially good.
+- If you backtest a strategy using only surviving companies:
+ - returns may appear 20%
+- But if you include the companies that failed then:
+ - returns might actually be 8%
+- What does "survive" mean?
+ - A company survives if it:
+  • does not go bankrupt
+  • is not delisted
+  • remains publicly traded
+ - Many companies disappear due to:
+  • bankruptcy
+  • mergers
+  • acquisitions
+  • financial collapse
+![Am Just saying] - The project though limits this and makes the companies stay constant(no leaving and joining of companies)
+ this is to avoid complex history indexing.
